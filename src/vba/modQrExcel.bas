@@ -8,7 +8,7 @@ Option Base 0
 ' 100% Offline, Windows Excel (32-bit & 64-bit VBA7)
 ' =============================================================================
 
-Public Const QR_DEFAULT_ECC As QrEccLevel = QrEccMedium
+Public Const QR_DEFAULT_ECC As Long = 1 ' 0=L (~7%), 1=M (~15%), 2=Q (~25%), 3=H (~30%)
 Public Const QR_TOGGLE_SHORTCUT As String = "^+q" ' Ctrl+Shift+Q
 
 Private gAutoQrEnabled As Boolean

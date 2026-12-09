@@ -86,7 +86,7 @@ If you want to add this macro to your own `.xlsm` workbook without running the b
 
 You can customize behavior at the top of `src/vba/modQrRenderer.bas` and `src/vba/modQrExcel.bas`:
 
-- `QR_DEFAULT_ECC` (`modQrExcel.bas`): `QrEccLow`, `QrEccMedium` (default), `QrEccQuartile`, or `QrEccHigh`.
+- `QR_DEFAULT_ECC` (`modQrExcel.bas`): `0` (`QR_ECC_LOW`), `1` (`QR_ECC_MEDIUM`, default), `2` (`QR_ECC_QUARTILE`), or `3` (`QR_ECC_HIGH`).
 - `QR_DISPLAY_SIZE_PT` (`modQrRenderer.bas`): Display width/height in points (default `135` pt ≈ 4.75 cm).
 - `QR_RENDER_MODE` (`modQrRenderer.bas`): `"AUTO"` (default: 1-bit BMP with grouped-shapes fallback), `"BMP"`, or `"SHAPES"`.
 - `QR_TOGGLE_SHORTCUT` (`modQrExcel.bas`): Default `"^+q"` (`Ctrl+Shift+Q`).

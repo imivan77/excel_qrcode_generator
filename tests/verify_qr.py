@@ -84,10 +84,21 @@ def verify_vba_files() -> Tuple[Dict[int, List[int]], Dict[int, List[int]]]:
             assert lines[0].startswith('Attribute VB_Name = "'), f"{path.name}: missing Attribute VB_Name"
 
         # Check forbidden offline/ActiveX/Win32 patterns (ignoring comments)
+        valid_const_types = {
+            "Byte", "Boolean", "Integer", "Long", "LongLong", "LongPtr",
+            "Currency", "Single", "Double", "Date", "String", "Variant",
+        }
         for lineno, raw_line in enumerate(lines, start=1):
             code = strip_vba_comment(raw_line)
             for pat, msg in FORBIDDEN_PATTERNS:
                 assert not re.search(pat, code), f"{path.name}:{lineno}: {msg}"
+            # VBA Const declarations only permit intrinsic primitive types (never Enum/UDT)
+            cm = re.match(r"^\s*(?:Public\s+|Private\s+)?Const\s+\w+\s+As\s+(\w+)\s*=", code)
+            if cm:
+                ctype = cm.group(1)
+                assert ctype in valid_const_types, (
+                    f"{path.name}:{lineno}: Const type '{ctype}' is not a valid VBA intrinsic primitive type"
+                )
 
         # Check consecutive line continuations (VBA limit is 24)
         cont_run = 0
@@ -174,7 +185,7 @@ def verify_vba_files() -> Tuple[Dict[int, List[int]], Dict[int, List[int]]]:
         m = re.search(rf"Function {func_name}\(.*?End Function", core_src, re.S)
         assert m, f"Could not find {func_name} in modQrCore.bas"
         body = m.group(0)
-        case_map = {"QrEccLow": 0, "QrEccMedium": 1, "QrEccQuartile": 2, "QrEccHigh": 3}
+        case_map = {"QR_ECC_LOW": 0, "QR_ECC_MEDIUM": 1, "QR_ECC_QUARTILE": 2, "QR_ECC_HIGH": 3}
         table: Dict[int, List[int]] = {}
         for case_name, lvl in case_map.items():
             cm = re.search(rf"Case {case_name}\s+rowStr = \"([0-9,]+)\"", body)

@@ -13,7 +13,7 @@ Option Base 0
 
 Public Const QR_PREVIEW_SHAPE_NAME As String = "QR_AUTO_PREVIEW"
 Public Const QR_QUIET_ZONE As Long = 4
-Public Const QR_DISPLAY_SIZE_PT As Single = 135#
+Public Const QR_DISPLAY_SIZE_PT As Single = 135!
 Public Const QR_RENDER_MODE As String = "AUTO" ' "AUTO", "BMP", or "SHAPES"
 
 ' Explicit numeric constants (avoids Office typelib version dependencies)
@@ -335,7 +335,7 @@ Private Sub ComputeQrPosition( _
     ByRef outLeft As Single, _
     ByRef outTop As Single _
 )
-    Const GAP_PT As Single = 12#
+    Const GAP_PT As Single = 12!
     Dim visRange As Range
     Dim visLeft As Single
     Dim visTop As Single
@@ -358,23 +358,23 @@ Private Sub ComputeQrPosition( _
         visBottom = CSng(visRange.Top + visRange.Height)
 
         ' Flip to left of cell if overflowing right edge of visible area
-        If outLeft + displaySizePt > visRight - 6# Then
+        If outLeft + displaySizePt > visRight - 6! Then
             outLeft = CSng(anchorCell.Left) - displaySizePt - GAP_PT
-            If outLeft < visLeft + 6# Then
-                outLeft = visRight - displaySizePt - 12#
-                If outLeft < visLeft + 6# Then outLeft = visLeft + 6#
+            If outLeft < visLeft + 6! Then
+                outLeft = visRight - displaySizePt - 12!
+                If outLeft < visLeft + 6! Then outLeft = visLeft + 6!
             End If
         End If
 
         ' Shift upward if overflowing bottom edge of visible area
-        If outTop + displaySizePt > visBottom - 6# Then
-            outTop = visBottom - displaySizePt - 12#
-            If outTop < visTop + 6# Then outTop = visTop + 6#
+        If outTop + displaySizePt > visBottom - 6! Then
+            outTop = visBottom - displaySizePt - 12!
+            If outTop < visTop + 6! Then outTop = visTop + 6!
         End If
     End If
 
-    If outLeft < 4# Then outLeft = 4#
-    If outTop < 4# Then outTop = 4#
+    If outLeft < 4! Then outLeft = 4!
+    If outTop < 4! Then outTop = 4!
 End Sub
 
 ' -----------------------------------------------------------------------------
@@ -390,16 +390,16 @@ Private Function GetWindowsTempDir() As String
     GetWindowsTempDir = d
 End Function
 
-Private Sub WriteUInt16LE(ByRef buf() As Byte, ByVal offset As Long, ByVal val As Long)
-    buf(offset) = CByte(val And &HFF&)
-    buf(offset + 1) = CByte((val \ 256&) And &HFF&)
+Private Sub WriteUInt16LE(ByRef buf() As Byte, ByVal offset As Long, ByVal numVal As Long)
+    buf(offset) = CByte(numVal And &HFF&)
+    buf(offset + 1) = CByte((numVal \ 256&) And &HFF&)
 End Sub
 
-Private Sub WriteUInt32LE(ByRef buf() As Byte, ByVal offset As Long, ByVal val As Long)
-    buf(offset) = CByte(val And &HFF&)
-    buf(offset + 1) = CByte((val \ 256&) And &HFF&)
-    buf(offset + 2) = CByte((val \ 65536) And &HFF&)
-    buf(offset + 3) = CByte((val \ 16777216) And &HFF&)
+Private Sub WriteUInt32LE(ByRef buf() As Byte, ByVal offset As Long, ByVal numVal As Long)
+    buf(offset) = CByte(numVal And &HFF&)
+    buf(offset + 1) = CByte((numVal \ 256&) And &HFF&)
+    buf(offset + 2) = CByte((numVal \ 65536) And &HFF&)
+    buf(offset + 3) = CByte((numVal \ 16777216) And &HFF&)
 End Sub
 
 Private Function BitMaskMsb(ByVal bitIndex As Long) As Long

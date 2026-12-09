@@ -15,12 +15,10 @@ Option Base 0
 ' Compatible with 32-bit and 64-bit Windows Excel (VBA7)
 ' =============================================================================
 
-Public Enum QrEccLevel
-    QrEccLow = 0       ' ~7% recovery
-    QrEccMedium = 1    ' ~15% recovery (default)
-    QrEccQuartile = 2  ' ~25% recovery
-    QrEccHigh = 3      ' ~30% recovery
-End Enum
+Public Const QR_ECC_LOW As Long = 0       ' ~7% recovery
+Public Const QR_ECC_MEDIUM As Long = 1    ' ~15% recovery (default)
+Public Const QR_ECC_QUARTILE As Long = 2  ' ~25% recovery
+Public Const QR_ECC_HIGH As Long = 3      ' ~30% recovery
 
 Private Const PENALTY_N1 As Long = 3
 Private Const PENALTY_N2 As Long = 3
@@ -33,7 +31,7 @@ Private Const PENALTY_N4 As Long = 10
 ' -----------------------------------------------------------------------------
 Public Function EncodeTextToQrMatrix( _
     ByVal text As String, _
-    Optional ByVal eccLevel As QrEccLevel = QrEccMedium _
+    Optional ByVal eccLevel As Long = QR_ECC_MEDIUM _
 ) As Boolean()
     Dim utf8Bytes() As Byte
     Dim byteCount As Long
@@ -167,18 +165,18 @@ End Function
 ' -----------------------------------------------------------------------------
 ' ISO/IEC 18004 Table 9 Lookup Tables (Versions 1..40, EC Levels L, M, Q, H)
 ' -----------------------------------------------------------------------------
-Private Function GetEccCodewordsPerBlock(ByVal version As Long, ByVal eccLevel As QrEccLevel) As Long
+Private Function GetEccCodewordsPerBlock(ByVal version As Long, ByVal eccLevel As Long) As Long
     Dim rowStr As String
     Dim parts() As String
 
     Select Case eccLevel
-        Case QrEccLow
+        Case QR_ECC_LOW
             rowStr = "7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30"
-        Case QrEccMedium
+        Case QR_ECC_MEDIUM
             rowStr = "10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28"
-        Case QrEccQuartile
+        Case QR_ECC_QUARTILE
             rowStr = "13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30"
-        Case QrEccHigh
+        Case QR_ECC_HIGH
             rowStr = "17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30"
     End Select
 
@@ -186,18 +184,18 @@ Private Function GetEccCodewordsPerBlock(ByVal version As Long, ByVal eccLevel A
     GetEccCodewordsPerBlock = CLng(parts(version - 1))
 End Function
 
-Private Function GetNumEccBlocks(ByVal version As Long, ByVal eccLevel As QrEccLevel) As Long
+Private Function GetNumEccBlocks(ByVal version As Long, ByVal eccLevel As Long) As Long
     Dim rowStr As String
     Dim parts() As String
 
     Select Case eccLevel
-        Case QrEccLow
+        Case QR_ECC_LOW
             rowStr = "1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25"
-        Case QrEccMedium
+        Case QR_ECC_MEDIUM
             rowStr = "1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49"
-        Case QrEccQuartile
+        Case QR_ECC_QUARTILE
             rowStr = "1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68"
-        Case QrEccHigh
+        Case QR_ECC_HIGH
             rowStr = "1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81"
     End Select
 
@@ -221,12 +219,12 @@ Private Function GetNumRawDataModules(ByVal version As Long) As Long
     GetNumRawDataModules = result
 End Function
 
-Private Function GetNumDataCodewords(ByVal version As Long, ByVal eccLevel As QrEccLevel) As Long
+Private Function GetNumDataCodewords(ByVal version As Long, ByVal eccLevel As Long) As Long
     GetNumDataCodewords = (GetNumRawDataModules(version) \ 8) _
         - GetEccCodewordsPerBlock(version, eccLevel) * GetNumEccBlocks(version, eccLevel)
 End Function
 
-Private Function SelectMinVersion(ByVal byteCount As Long, ByVal eccLevel As QrEccLevel) As Long
+Private Function SelectMinVersion(ByVal byteCount As Long, ByVal eccLevel As Long) As Long
     Dim v As Long
     Dim countBits As Long
     Dim requiredBits As Long
@@ -255,7 +253,7 @@ Private Function BuildDataCodewords( _
     ByRef utf8Bytes() As Byte, _
     ByVal byteCount As Long, _
     ByVal version As Long, _
-    ByVal eccLevel As QrEccLevel _
+    ByVal eccLevel As Long _
 ) As Byte()
     Dim dataCapacityBytes As Long
     Dim dataCapacityBits As Long
@@ -328,13 +326,13 @@ Private Function BuildDataCodewords( _
     BuildDataCodewords = outBytes
 End Function
 
-Private Sub AppendBits(ByRef bits() As Byte, ByRef bitPos As Long, ByVal val As Long, ByVal bitLen As Long)
+Private Sub AppendBits(ByRef bits() As Byte, ByRef bitPos As Long, ByVal bitValue As Long, ByVal bitLen As Long)
     Dim i As Long
     Dim divisor As Long
 
     For i = bitLen - 1 To 0 Step -1
         divisor = Pow2Long(i)
-        bits(bitPos) = CByte((val \ divisor) And 1&)
+        bits(bitPos) = CByte((bitValue \ divisor) And 1&)
         bitPos = bitPos + 1
     Next i
 End Sub
@@ -426,7 +424,7 @@ End Function
 Private Function AddEccAndInterleave( _
     ByRef dataCodewords() As Byte, _
     ByVal version As Long, _
-    ByVal eccLevel As QrEccLevel _
+    ByVal eccLevel As Long _
 ) As Byte()
     Dim numBlocks As Long
     Dim blockEccLen As Long
@@ -558,7 +556,7 @@ Private Sub DrawFunctionPatterns( _
     End If
 
     ' Reserve format info areas (dummy mask 0; overwritten during mask evaluation)
-    DrawFormatBits modules, isFunction, size, QrEccLow, 0
+    DrawFormatBits modules, isFunction, size, QR_ECC_LOW, 0
 
     ' Version info (v >= 7)
     If version >= 7 Then
@@ -647,7 +645,7 @@ Private Sub DrawFormatBits( _
     ByRef modules() As Boolean, _
     ByRef isFunction() As Boolean, _
     ByVal size As Long, _
-    ByVal eccLevel As QrEccLevel, _
+    ByVal eccLevel As Long, _
     ByVal mask As Long _
 )
     Dim eccFormatBits As Long
@@ -658,10 +656,10 @@ Private Sub DrawFormatBits( _
     Dim isDark As Boolean
 
     Select Case eccLevel
-        Case QrEccLow:      eccFormatBits = 1
-        Case QrEccMedium:   eccFormatBits = 0
-        Case QrEccQuartile: eccFormatBits = 3
-        Case QrEccHigh:     eccFormatBits = 2
+        Case QR_ECC_LOW:      eccFormatBits = 1
+        Case QR_ECC_MEDIUM:   eccFormatBits = 0
+        Case QR_ECC_QUARTILE: eccFormatBits = 3
+        Case QR_ECC_HIGH:     eccFormatBits = 2
     End Select
 
     data = eccFormatBits * 8 + mask
